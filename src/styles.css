@@ -1,6 +1,7 @@
 /* Agency theme — Bootstrap-free stylesheet
  * Based on Start Bootstrap - Agency v7.0.12 (MIT), rebuilt without Bootstrap.
- * Font Awesome (icons) and Google Fonts (Montserrat / Roboto Slab) remain CDN-loaded.
+ * Icons use inline Font Awesome 6.3 SVG paths (no external icon script);
+ * Google Fonts (Montserrat / Roboto Slab) remain CDN-loaded.
  */
 
 :root {
@@ -144,6 +145,49 @@ img {
 
 .d-block {
   display: block !important;
+}
+
+/* Inline icons (Font Awesome 6.3 SVG paths) ------------------------------ */
+
+.icon {
+  display: inline-block;
+  height: 1em;
+  overflow: visible;
+  vertical-align: -0.125em;
+}
+
+.icon--3x {
+  font-size: 3em;
+}
+
+.icon--4x {
+  font-size: 4em;
+}
+
+.icon-stack {
+  display: inline-block;
+  position: relative;
+  width: 2.5em;
+  height: 2em;
+  vertical-align: middle;
+}
+
+.icon-stack > .icon {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+}
+
+.icon-stack__bg {
+  width: 2.5em;
+  height: 2em;
+  color: var(--color-primary);
+}
+
+.icon-stack__fg {
+  width: 1.25em;
+  height: 1em;
+  color: var(--color-white);
 }
 
 /* Layout ---------------------------------------------------------------- */
@@ -472,8 +516,7 @@ img {
   box-shadow: 0 0 0 0.25rem;
 }
 
-.site-nav__toggler i,
-.site-nav__toggler svg {
+.site-nav__toggler .icon {
   margin-left: 0.25rem;
 }
 
@@ -1107,6 +1150,10 @@ img {
   font-family: var(--font-body);
   font-style: italic;
   margin-bottom: 2rem;
+}
+
+.modal__body .btn .icon {
+  margin-right: 0.25rem;
 }
 
 .modal__body p,
