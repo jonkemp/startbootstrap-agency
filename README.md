@@ -13,12 +13,13 @@ npm run preview  # serve dist/
 
 ## Structure
 
-- `index.html` — page markup and CDN links (Font Awesome 6.3, Google Fonts)
-- `src/styles.css` — design tokens, grid, navbar, sections, portfolio modals, contact form
+- `index.html` — page markup with inline Font Awesome 6.3 SVG icons, hero preload, and sized/lazy-loaded images
+- `src/styles.css` — self-hosted `@font-face` fonts, design tokens, grid, navbar, sections, portfolio modals, contact form
 - `src/navbar.ts` — scroll shrink, mobile collapse, section scrollspy
 - `src/modal.ts` — portfolio modal controller (backdrop, Escape, focus trap, scroll lock)
 - `src/contact-form.ts` — local validation stub (no external form service)
+- `src/footer.ts` — dynamic copyright year
 - `src/main.ts` — entry point
-- `assets/` — images and favicon, processed by Vite into `dist/assets/`
+- `assets/` — WebP images, SVG logos/icons, favicon, and latin-subset variable WOFF2 fonts (Montserrat, Roboto Slab), processed by Vite into hashed `dist/assets/`
 
-Font Awesome and Google Fonts are loaded from CDNs; everything else is local.
+No external runtime requests: icons are inline SVGs, fonts are self-hosted (OFL), and images are local WebP. Serve `/assets/*` with `Cache-Control: public, max-age=31536000, immutable` and Brotli/gzip compression.
