@@ -493,6 +493,7 @@ img {
 }
 
 .site-nav__brand img {
+  width: auto;
   height: 1.5rem;
 }
 
@@ -622,7 +623,7 @@ img {
   padding-bottom: 6rem;
   text-align: center;
   color: var(--color-white);
-  background-image: url("../assets/img/header-bg.jpg");
+  background-image: url("../assets/img/header-bg.webp");
   background-repeat: no-repeat;
   background-attachment: scroll;
   background-position: center center;
@@ -936,6 +937,7 @@ img {
 
 .client-logo {
   display: block;
+  width: auto;
   height: 2.75rem;
   margin-right: auto;
   margin-left: auto;
@@ -945,7 +947,7 @@ img {
 
 .section--contact {
   background-color: var(--color-dark);
-  background-image: url("../assets/img/map-image.png");
+  background-image: url("../assets/img/map-image.webp");
   background-repeat: no-repeat;
   background-position: center;
 }
