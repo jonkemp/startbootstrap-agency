@@ -1,0 +1,17 @@
+{
+  "name": "startbootstrap-agency",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Bootstrap-free TypeScript rebuild of the Start Bootstrap Agency theme",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}
