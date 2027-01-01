@@ -23,3 +23,12 @@ npm run preview  # serve dist/
 - `assets/` — WebP images, SVG logos/icons, favicon, and latin-subset variable WOFF2 fonts (Montserrat, Roboto Slab), processed by Vite into hashed `dist/assets/`
 
 No external runtime requests: icons are inline SVGs, fonts are self-hosted (OFL), and images are local WebP. Serve `/assets/*` with `Cache-Control: public, max-age=31536000, immutable` and Brotli/gzip compression.
+
+## Browser regression tests
+
+After installing dependencies, run `npx playwright install chromium` once.
+Run `npm run test:browser` to build and test the production preview on port
+4173 at desktop and mobile widths. The tests cover pointer and keyboard
+opening, focus containment and restoration, URL fragments, and immediate dismissal.
+
+[Navbar coordination](docs/navbar-coordination.md) is a separate proposal.
