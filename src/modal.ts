@@ -41,9 +41,11 @@ export function initModals(): void {
     modal.classList.remove('is-closing');
     modal.removeAttribute('aria-hidden');
     modal.setAttribute('aria-modal', 'true');
-    requestAnimationFrame(() => modal.classList.add('show'));
-
-    qs<HTMLElement>('.modal__close', modal)?.focus();
+    requestAnimationFrame(() => {
+      if (active !== modal) return;
+      modal.classList.add('show');
+      qs<HTMLElement>('.modal__close', modal)?.focus();
+    });
   };
 
   const close = (restoreFocus = true): void => {
