@@ -1,71 +1,60 @@
-type FieldRule = {
-  required?: string;
-  email?: string;
-};
+import { listen, qs, qsa } from './dom';
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+type Field = HTMLInputElement | HTMLTextAreaElement;
+type Rule = { required?: string; email?: string };
+
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const RULES: Record<string, Rule> = {
+  name: { required: 'A name is required.' },
+  email: { required: 'An email is required.', email: 'Email is not valid.' },
+  phone: { required: 'A phone number is required.' },
+  message: { required: 'A message is required.' },
+};
 
 /** Local client-side validation stub for the contact form (no external form service). */
 export function initContactForm(): void {
-  const form = document.querySelector<HTMLFormElement>('#contactForm');
+  const form = qs<HTMLFormElement>('#contactForm');
   if (!form) return;
 
-  const successMessage = form.querySelector<HTMLElement>('#submitSuccessMessage');
-  const errorMessage = form.querySelector<HTMLElement>('#submitErrorMessage');
+  const success = qs<HTMLElement>('#submitSuccessMessage', form);
+  const error = qs<HTMLElement>('#submitErrorMessage', form);
+  const inputs = (): Field[] => qsa<Field>('.form-control', form);
 
-  const rules: Record<string, FieldRule> = {
-    name: { required: 'A name is required.' },
-    email: { required: 'An email is required.', email: 'Email is not valid.' },
-    phone: { required: 'A phone number is required.' },
-    message: { required: 'A message is required.' },
-  };
-
-  const validateField = (input: HTMLInputElement | HTMLTextAreaElement): boolean => {
-    const rule = rules[input.id];
+  const validate = (input: Field): boolean => {
+    const rule = RULES[input.id];
     if (!rule) return true;
 
     const value = input.value.trim();
-    let error = '';
-    if (rule.required && !value) {
-      error = rule.required;
-    } else if (rule.email && !EMAIL_PATTERN.test(value)) {
-      error = rule.email;
-    }
+    const message =
+      rule.required && !value ? rule.required : rule.email && !EMAIL.test(value) ? rule.email : '';
 
-    input.classList.toggle('is-invalid', error !== '');
-    input.setAttribute('aria-invalid', String(error !== ''));
-    for (const feedback of form.querySelectorAll<HTMLElement>(`[data-feedback-for="${input.id}"]`)) {
-      feedback.textContent = error;
-    }
-    return error === '';
+    input.classList.toggle('is-invalid', message !== '');
+    input.setAttribute('aria-invalid', String(message !== ''));
+    for (const el of qsa<HTMLElement>(`[data-feedback-for="${input.id}"]`, form)) el.textContent = message;
+    return message === '';
   };
 
-  for (const input of form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('.form-control')) {
-    input.addEventListener('blur', () => {
-      if (input.classList.contains('is-invalid')) validateField(input);
-    });
-    input.addEventListener('input', () => {
-      if (input.classList.contains('is-invalid')) validateField(input);
-    });
+  for (const input of inputs()) {
+    const recheck = (): void => {
+      if (input.classList.contains('is-invalid')) validate(input);
+    };
+    listen(input, 'blur', recheck);
+    listen(input, 'input', recheck);
   }
 
-  form.addEventListener('submit', (event) => {
+  listen(form, 'submit', (event) => {
     event.preventDefault();
-    if (errorMessage) errorMessage.hidden = true;
-    if (successMessage) successMessage.hidden = true;
+    if (success) success.hidden = true;
+    if (error) error.hidden = true;
 
-    const inputs = Array.from(
-      form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('.form-control'),
-    );
-    const valid = inputs.map(validateField).every(Boolean);
-
-    if (!valid) {
-      inputs.find((input) => input.classList.contains('is-invalid'))?.focus();
+    const fields = inputs();
+    if (!fields.map(validate).every(Boolean)) {
+      fields.find((field) => field.classList.contains('is-invalid'))?.focus();
       return;
     }
 
     // Local stub: wire this up to a backend endpoint when one is available.
     form.reset();
-    if (successMessage) successMessage.hidden = false;
+    if (success) success.hidden = false;
   });
 }

@@ -1,17 +1,22 @@
+import { listen, on, qs, qsa } from './dom';
+
+const FOCUSABLE =
+  'a[href], button:not(:disabled), input:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])';
+
 /** Portfolio modal controller: open/close, backdrop, Escape, focus trap, and scroll lock. */
 export function initModals(): void {
-  const modals = Array.from(document.querySelectorAll<HTMLElement>('[data-modal]'));
+  const modals = qsa<HTMLElement>('[data-modal]');
   const backdrop = document.createElement('div');
   backdrop.className = 'modal-backdrop';
   backdrop.setAttribute('aria-hidden', 'true');
 
-  let activeModal: HTMLElement | null = null;
-  let lastTrigger: HTMLElement | null = null;
-  let hideTimer: number | undefined;
+  let active: HTMLElement | null = null;
+  let trigger: HTMLElement | null = null;
+  let timer = 0;
 
   const showBackdrop = (): void => {
     if (!backdrop.isConnected) document.body.append(backdrop);
-    window.clearTimeout(hideTimer);
+    window.clearTimeout(timer);
     backdrop.classList.remove('is-closing');
     requestAnimationFrame(() => backdrop.classList.add('show'));
   };
@@ -19,17 +24,17 @@ export function initModals(): void {
   const hideBackdrop = (): void => {
     backdrop.classList.remove('show');
     backdrop.classList.add('is-closing');
-    hideTimer = window.setTimeout(() => {
+    timer = window.setTimeout(() => {
       backdrop.classList.remove('is-closing');
       backdrop.remove();
     }, 150);
   };
 
-  const open = (modal: HTMLElement, trigger: HTMLElement | null): void => {
-    if (activeModal && activeModal !== modal) close(false);
-    window.clearTimeout(hideTimer);
-    activeModal = modal;
-    lastTrigger = trigger;
+  const open = (modal: HTMLElement, origin: HTMLElement | null): void => {
+    if (active && active !== modal) close(false);
+    window.clearTimeout(timer);
+    active = modal;
+    trigger = origin;
 
     showBackdrop();
     document.body.classList.add('modal-open');
@@ -38,13 +43,13 @@ export function initModals(): void {
     modal.setAttribute('aria-modal', 'true');
     requestAnimationFrame(() => modal.classList.add('show'));
 
-    modal.querySelector<HTMLElement>('.modal__close')?.focus();
+    qs<HTMLElement>('.modal__close', modal)?.focus();
   };
 
   const close = (restoreFocus = true): void => {
-    if (!activeModal) return;
-    const modal = activeModal;
-    activeModal = null;
+    const modal = active;
+    if (!modal) return;
+    active = null;
 
     modal.classList.remove('show');
     modal.classList.add('is-closing');
@@ -52,61 +57,49 @@ export function initModals(): void {
     modal.removeAttribute('aria-modal');
     hideBackdrop();
     document.body.classList.remove('modal-open');
-
     window.setTimeout(() => modal.classList.remove('is-closing'), 150);
 
-    if (restoreFocus) lastTrigger?.focus();
-    lastTrigger = null;
+    if (restoreFocus) trigger?.focus();
+    trigger = null;
   };
 
-  const getFocusable = (modal: HTMLElement): HTMLElement[] =>
-    Array.from(
-      modal.querySelectorAll<HTMLElement>(
-        'a[href], button:not(:disabled), input:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])',
-      ),
-    );
-
-  document.addEventListener('click', (event) => {
+  listen(document, 'click', (event) => {
     const target = event.target;
     if (!(target instanceof Element)) return;
 
-    const trigger = target.closest<HTMLElement>('[data-modal-open]');
-    if (trigger) {
-      const id = trigger.getAttribute('href')?.slice(1);
+    const opener = target.closest<HTMLElement>('[data-modal-open]');
+    if (opener) {
+      const id = opener.getAttribute('href')?.slice(1);
       const modal = id ? document.getElementById(id) : null;
       if (modal?.hasAttribute('data-modal')) {
         event.preventDefault();
-        open(modal, trigger);
+        open(modal, opener);
       }
       return;
     }
 
-    if (target.closest('[data-modal-close]') || target === backdrop) {
-      close();
-    }
+    if (target.closest('[data-modal-close]') || target === backdrop) close();
   });
 
-  document.addEventListener('keydown', (event) => {
-    if (!activeModal) return;
-
+  listen(document, 'keydown', (event) => {
+    if (!active) return;
     if (event.key === 'Escape') {
       event.preventDefault();
       close();
       return;
     }
+    if (event.key !== 'Tab') return;
 
-    if (event.key === 'Tab') {
-      const focusable = getFocusable(activeModal);
-      if (focusable.length === 0) return;
-      const first = focusable[0]!;
-      const last = focusable[focusable.length - 1]!;
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
+    const focusable = qsa<HTMLElement>(FOCUSABLE, active);
+    if (focusable.length === 0) return;
+    const first = focusable[0]!;
+    const last = focusable[focusable.length - 1]!;
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
     }
   });
 
@@ -115,6 +108,6 @@ export function initModals(): void {
     if (modal) open(modal, null);
   };
 
-  window.addEventListener('hashchange', openFromHash);
+  on(window, 'hashchange', openFromHash);
   openFromHash();
 }
